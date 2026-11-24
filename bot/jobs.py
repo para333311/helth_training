@@ -519,6 +519,12 @@ class Publisher:
         walks = [w for w in self.walking.all() if w["day"] == iso]
         return {"runs": runs, "walks": walks, "steps": self.walking.steps().get(iso, 0)}
 
+    def run_nag(self, now: datetime) -> None:
+        """3시간마다(깨어 있는 시간) — 오늘 달리기 없으면 한 마디(파라님 11/24 「주기 3시간마다. 자는 시간 빼고. 달리기 없으면 '달리기 안 하냐?' 멘트」)."""
+        if self._today_health(self._today(now))["runs"]:
+            return
+        self._send("🏃 달리기 안 하냐?")
+
     def _auto_done(self, day) -> bool:
         """오늘 오운완 인정 — 달리기·걷기 운동 한 번 또는 만보. 인정되면 스트릭에 적는다(조용히)."""
         from .walking import GOAL

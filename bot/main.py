@@ -80,6 +80,9 @@ def build_scheduler(cfg, pub: Publisher, store: Store) -> Scheduler:
     # 달리기·운동은 삼성헬스 자동(파라님 9/28 — 버튼·/run·스트라바 없앰)
     sched.add(IntervalJob(name="shealth", fn=pub.shealth_sync, minutes=15, start_hour=0, end_hour=23))
 
+    # 달리기 재촉 — 3시간마다 09~21시(자는 시간 뺌) · 오늘 달리기 없을 때만(파라님 11/24)
+    sched.add(IntervalJob(name="run_nag", fn=pub.run_nag, minutes=180, start_hour=9, end_hour=21))
+
     # 아침 미션
     sched.add(DailyJob(name="mission", fn=pub.morning_mission, hour=6, minute=30))
 
