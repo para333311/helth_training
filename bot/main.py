@@ -57,7 +57,7 @@ def build_scheduler(cfg, pub: Publisher, store: Store) -> Scheduler:
     sched.add(
         IntervalJob(
             name="photo",
-            fn=pub.motivation_drop,
+            fn=lambda now: (pub.motivation_drop(now), pub.run_nag(now)),   # 11/24 파라님 「주기 3시간마다 · 자는 시간 빼고 · 달리기 없으면 「달리기 안 하냐?」」 — 자극 한 통 뒤에 붙임(주기는 .env PHOTO_INTERVAL_MINUTES=180 · 7~22시)
             minutes=cfg.photo_interval_minutes,
             start_hour=cfg.photo_start_hour,
             end_hour=cfg.photo_end_hour,
@@ -79,9 +79,6 @@ def build_scheduler(cfg, pub: Publisher, store: Store) -> Scheduler:
     sched.add(DailyJob(name="run_weekend", fn=pub.run_weekend, hour=5, minute=0, weekdays=(5, 6)))
     # 달리기·운동은 삼성헬스 자동(파라님 9/28 — 버튼·/run·스트라바 없앰)
     sched.add(IntervalJob(name="shealth", fn=pub.shealth_sync, minutes=15, start_hour=0, end_hour=23))
-
-    # 달리기 재촉 — 3시간마다 09~21시(자는 시간 뺌) · 오늘 달리기 없을 때만(파라님 11/24)
-    sched.add(IntervalJob(name="run_nag", fn=pub.run_nag, minutes=180, start_hour=9, end_hour=21))
 
     # 아침 미션
     sched.add(DailyJob(name="mission", fn=pub.morning_mission, hour=6, minute=30))
