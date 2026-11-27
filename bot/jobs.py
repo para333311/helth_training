@@ -73,6 +73,14 @@ class Publisher:
         return self._member_count
 
     def _send(self, text: str, **kw) -> dict | None:
+        # 파라님 11/27 「매번 오는 메시지에 오운완 버튼 달까?」 — 오늘 아직 안 했으면 글마다 [💪 오운완 했다] 한 단추
+        if "reply_markup" not in kw and self.cfg.solo_mode and self.cfg.owner_id:
+            try:
+                today = datetime.now(self.cfg.tz).date()
+                if self.store.stats(self.cfg.owner_id, today)["last_done"] != today:
+                    kw["reply_markup"] = {"inline_keyboard": [[{"text": "💪 오운완 했다", "callback_data": f"checkin:done:{today.isoformat()}"}]]}
+            except Exception:  # noqa: BLE001 — 단추는 덤, 글은 꼭 간다
+                pass
         try:
             msg = self.tg.send_message(self.cfg.channel_id, text, **kw)
         except TelegramError as exc:
