@@ -118,7 +118,10 @@ class CommandHandler:
         show_alert = False
 
         parts = data.split(":")
-        if user_id and parts[0] == "run":
+        if user_id and parts[0] == "hq":
+            from .holdem import handle as 홀덤퀴즈   # 홀덤 퀴즈 카드(paracano tools/홀덤카드.py · 11/28)
+            toast, show_alert = 홀덤퀴즈(cq, self.tg, self.cfg.owner_id, self.cfg.tz)
+        elif user_id and parts[0] == "run":
             toast = "달리기는 이제 삼성헬스로 자동 기록돼요 ⌚"   # 옛 카드 버튼(9/28 없앰)
         elif user_id and len(parts) == 2 and parts[0] == "wt":
             # 주간 몸무게 카드 — 주인만 적힌다(채널 버튼은 구독자 누구나 누를 수 있다)
