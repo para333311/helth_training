@@ -67,8 +67,8 @@ def build_scheduler(cfg, pub: Publisher, store: Store) -> Scheduler:
     # 유튜브 루틴 자극 (하루 2회) — 한때 4회였으나 발행량을 절반으로 줄이면서
     # 아침/저녁만 남겼다. 12:30(quickfix)/15:00(quickfix_weekend)/18:00(hyrox·quiz)/
     # 20:00(격주 reset_day)/21:00(weekly)/22:00(checkin) 과 안 겹치는 시각이다.
-    sched.add(DailyJob(name="youtube_nudge_07", fn=pub.youtube_nudge_morning, hour=7, minute=0))
-    sched.add(DailyJob(name="youtube_nudge_19", fn=pub.youtube_nudge_evening, hour=19, minute=30))
+    sched.add(DailyJob(name="youtube_nudge_07", fn=pub.youtube_nudge_morning, hour=7, minute=1))
+    sched.add(DailyJob(name="youtube_nudge_19", fn=pub.youtube_nudge_evening, hour=19, minute=1))
 
     # 주간 몸무게 카드(일 09:00) · 목표 카드(월 07:30) — 파라님 2026-09-25
     # 파라님 9/25 「카드는 새벽 5시로」(처음 6시 → 5시) — 목표·몸무게·마라톤 카드는 전부 05:00
@@ -80,35 +80,36 @@ def build_scheduler(cfg, pub: Publisher, store: Store) -> Scheduler:
     # 달리기·운동은 삼성헬스 자동(파라님 9/28 — 버튼·/run·스트라바 없앰)
     sched.add(IntervalJob(name="shealth", fn=pub.shealth_sync, minutes=15, start_hour=0, end_hour=23))
 
+    # 11/30 파라님 「오운완 텔 주기 3시간 한 번」 — 방이 울리는 때를 7·10·13·16·19·22시 박자로 모음(사진 :00 · 그 박자 안에 :01~:05 로 붙임 · 홀덤 :05) · 05:00 카드는 9/25 「새벽 5시」 그대로
     # 아침 미션
-    sched.add(DailyJob(name="mission", fn=pub.morning_mission, hour=6, minute=30))
+    sched.add(DailyJob(name="mission", fn=pub.morning_mission, hour=7, minute=0))
 
     # 낮 자극 (평일) — 수/일은 270kcal 카드로 자동 전환
     sched.add(
-        DailyJob(name="quickfix", fn=pub.quick_fix, hour=12, minute=30, weekdays=(0, 1, 2, 3, 4))
+        DailyJob(name="quickfix", fn=pub.quick_fix, hour=13, minute=1, weekdays=(0, 1, 2, 3, 4))
     )
-    sched.add(DailyJob(name="quickfix_weekend", fn=pub.quick_fix, hour=15, minute=0,
+    sched.add(DailyJob(name="quickfix_weekend", fn=pub.quick_fix, hour=16, minute=1,
                        weekdays=(5, 6)))
 
     # 금요일 근육 상식 퀴즈
-    sched.add(DailyJob(name="quiz", fn=pub.quiz, hour=18, minute=0, weekdays=(4,)))
+    sched.add(DailyJob(name="quiz", fn=pub.quiz, hour=19, minute=2, weekdays=(4,)))
 
     # 매일 저녁 6시 하이록스 WOD (크로스핏 보드 스타일)
-    sched.add(DailyJob(name="hyrox", fn=pub.hyrox_wod, hour=18, minute=0))
+    sched.add(DailyJob(name="hyrox", fn=pub.hyrox_wod, hour=19, minute=1))
 
     # 밤 체크인
-    sched.add(DailyJob(name="checkin", fn=pub.night_checkin, hour=22, minute=0))
+    sched.add(DailyJob(name="checkin", fn=pub.night_checkin, hour=22, minute=1))
 
     # 일요일 주간 결산
-    sched.add(DailyJob(name="weekly", fn=pub.weekly_report, hour=21, minute=0, weekdays=(6,)))
+    sched.add(DailyJob(name="weekly", fn=pub.weekly_report, hour=22, minute=2, weekdays=(6,)))
 
     # 2주에 한 번 리셋 데이
     sched.add(
         DailyJob(
             name="reset_day",
             fn=pub.reset_day,
-            hour=20,
-            minute=0,
+            hour=19,
+            minute=3,
             weekdays=(6,),
             every_n_weeks=2,
         )
