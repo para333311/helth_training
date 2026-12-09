@@ -266,6 +266,7 @@ class CommandHandler:
         chat = msg.get("chat", {})
         if chat.get("type") != "private":
             self._러닝노트(msg)
+            self._오운완사진(msg)
             return  # 채널/그룹 메시지는 명령으로 취급하지 않는다
 
         user = msg.get("from", {})
@@ -307,6 +308,24 @@ class CommandHandler:
             handler(user_id, args.strip())
         else:
             self._reply(user_id, "모르는 명령입니다.\n\n" + HELP)
+
+    def _오운완사진(self, msg: dict) -> None:
+        """우리 채널에 올라온 사진 → 시눈 카페 오운완 글 대기열(파라님 12/9). 올리기는 paracano tools/오운완카페올리기.py."""
+        chat = msg.get("chat", {})
+        if self.cfg.channel_id not in (str(chat.get("id")), "@" + str(chat.get("username"))) or not msg.get("photo"):
+            return
+        try:
+            import json
+            from pathlib import Path
+            큰 = max(msg["photo"], key=lambda x: x.get("file_size", 0) or x.get("width", 0))
+            날 = datetime.fromtimestamp(msg["date"], self.cfg.tz).date().isoformat()
+            줄 = {"mid": msg["message_id"], "날": 날, "때": msg["date"], "file_id": 큰["file_id"], "묶음": msg.get("media_group_id")}
+            q = Path.home() / ".volcano" / "오운완카페대기.jsonl"
+            q.parent.mkdir(parents=True, exist_ok=True)
+            with q.open("a", encoding="utf-8") as f:
+                f.write(json.dumps(줄, ensure_ascii=False) + "\n")
+        except Exception as exc:  # 기록 실패가 봇을 멈추면 안 됨
+            log.warning("오운완 사진 대기열 실패: %s", exc)
 
     def _러닝노트(self, msg: dict) -> None:
         """우리 채널에 사람이 쓴 러닝 글 → 노션 「하프 가는 길」(파라님 12/9)."""
