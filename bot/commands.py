@@ -324,6 +324,10 @@ class CommandHandler:
             q.parent.mkdir(parents=True, exist_ok=True)
             with q.open("a", encoding="utf-8") as f:
                 f.write(json.dumps(줄, ensure_ascii=False) + "\n")
+            try:   # 12/9 파라님 「가져갔다 표시」 — 받았다는 뜻으로 👀 (올리면 paracano 쪽이 🎉 로 바꿈)
+                self.tg.call("setMessageReaction", chat_id=chat["id"], message_id=msg["message_id"], reaction=[{"type": "emoji", "emoji": "👀"}])
+            except Exception as exc:
+                log.warning("👀 표시 실패: %s", exc)
         except Exception as exc:  # 기록 실패가 봇을 멈추면 안 됨
             log.warning("오운완 사진 대기열 실패: %s", exc)
 
