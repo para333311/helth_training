@@ -10,6 +10,7 @@ import logging
 import random
 from datetime import date, datetime
 
+from . import runnote
 from .content import Content, progress_bar
 from .store import Store
 from .tg import Telegram, TelegramError
@@ -255,6 +256,7 @@ class CommandHandler:
     def _on_message(self, msg: dict) -> None:
         chat = msg.get("chat", {})
         if chat.get("type") != "private":
+            self._러닝노트(msg)
             return  # 채널/그룹 메시지는 명령으로 취급하지 않는다
 
         user = msg.get("from", {})
@@ -296,6 +298,22 @@ class CommandHandler:
             handler(user_id, args.strip())
         else:
             self._reply(user_id, "모르는 명령입니다.\n\n" + HELP)
+
+    def _러닝노트(self, msg: dict) -> None:
+        """우리 채널에 사람이 쓴 러닝 글 → 노션 「하프 가는 길」(파라님 12/9)."""
+        chat = msg.get("chat", {})
+        우리 = self.cfg.channel_id
+        if 우리 not in (str(chat.get("id")), "@" + str(chat.get("username"))):
+            return
+        text = (msg.get("text") or msg.get("caption") or "").strip()
+        if not runnote.러닝글(text):
+            return
+        runnote.받기(msg["message_id"], datetime.fromtimestamp(msg["date"], self.cfg.tz), text)
+        try:
+            self.tg.call("setMessageReaction", chat_id=chat["id"], message_id=msg["message_id"],
+                         reaction=[{"type": "emoji", "emoji": "✍"}])
+        except TelegramError as exc:
+            log.warning("러닝 노트 표시 실패: %s", exc)
 
     def _reply(self, chat_id: int, text: str) -> None:
         try:
