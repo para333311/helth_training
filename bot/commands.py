@@ -122,6 +122,15 @@ class CommandHandler:
         if user_id and parts[0] == "hq":
             from .holdem import handle as 홀덤퀴즈   # 홀덤 퀴즈 카드(paracano tools/홀덤카드.py · 11/28)
             toast, show_alert = 홀덤퀴즈(cq, self.tg, self.cfg.owner_id, self.cfg.tz)
+        elif user_id and parts[0] == "rn" and len(parts) == 3 and user_id == self.cfg.owner_id:
+            runnote.답(int(parts[2]), parts[1] == "y")
+            toast = "러닝 노트에 넣었어요." if parts[1] == "y" else "뺐어요."
+            msg = cq.get("message") or {}
+            try:
+                self.tg.call("editMessageText", chat_id=msg["chat"]["id"], message_id=msg["message_id"],
+                             text=("✅ 넣었어요\n\n" if parts[1] == "y" else "➖ 뺐어요\n\n") + (msg.get("text") or "").split("\n\n", 1)[-1])
+            except (TelegramError, KeyError):
+                pass
         elif user_id and parts[0] == "run":
             toast = "달리기는 이제 삼성헬스로 자동 기록돼요 ⌚"   # 옛 카드 버튼(9/28 없앰)
         elif user_id and len(parts) == 2 and parts[0] == "wt":
@@ -308,7 +317,18 @@ class CommandHandler:
         text = (msg.get("text") or msg.get("caption") or "").strip()
         if not runnote.러닝글(text):
             return
-        runnote.받기(msg["message_id"], datetime.fromtimestamp(msg["date"], self.cfg.tz), text)
+        확실 = runnote.확실(text)
+        runnote.받기(msg["message_id"], datetime.fromtimestamp(msg["date"], self.cfg.tz), text, 확실)
+        if not 확실 and self.cfg.owner_id:
+            try:
+                self.tg.call("sendMessage", chat_id=self.cfg.owner_id,
+                             text="🏃 러닝 노트에 넣을까요?\n\n" + text[:300],
+                             reply_markup={"inline_keyboard": [[
+                                 {"text": "넣기", "callback_data": "rn:y:%d" % msg["message_id"]},
+                                 {"text": "빼기", "callback_data": "rn:n:%d" % msg["message_id"]}]]})
+            except TelegramError as exc:
+                log.warning("러닝 노트 물음 실패: %s", exc)
+            return
         try:
             self.tg.call("setMessageReaction", chat_id=chat["id"], message_id=msg["message_id"],
                          reaction=[{"type": "emoji", "emoji": "✍"}])
