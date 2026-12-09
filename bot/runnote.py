@@ -1,17 +1,16 @@
 """러닝 노트 — 채널 글을 data/러닝노트.jsonl 에 적고 paracano tools/러닝노트.py 가 노션에 옮긴다(12/9)."""
 import json
-import re
 import subprocess
 import sys
 from pathlib import Path
 
 장부 = Path(__file__).resolve().parent.parent / "data" / "러닝노트.jsonl"
 옮김 = Path.home() / "paracano" / "tools" / "러닝노트.py"
-_러닝 = re.compile(r"러닝|런닝|달리|달렸|달린|뛰|뛴|뛸|조깅|하프|마라톤|페이스|케이던스|심박|\d ?(km|키로|케이)", re.I)
 
 
 def 러닝글(text: str) -> bool:
-    return bool(text) and not text.startswith("/") and bool(_러닝.search(text))
+    """낱말로 고르지 않는다 — 「러너」 책 글을 놓침(12/9). 파라님이 쓴 글은 명령·몸무게만 빼고 다 담는다."""
+    return bool(text) and not text.startswith(("/", "몸무게"))
 
 
 def 받기(mid: int, 때, text: str) -> None:
